@@ -1,0 +1,1407 @@
+/* =====================================================================
+   معبد الذكريات الملكي — تصميم مستوحى من مصر القديمة
+   ===================================================================== */
+
+:root {
+  --lapis-deep: #060c1a;
+  --lapis-dark: #0c162d;
+  --lapis-mid: #142447;
+  --lapis-card: rgba(15, 27, 54, 0.84);
+
+  --gold-light: #fff0b8;
+  --gold-bright: #f0cb6f;
+  --gold-main: #d4a74b;
+  --gold-deep: #9c7021;
+  --gold-shadow: #5e3f0e;
+
+  --turquoise: #2aa89c;
+  --turquoise-glow: rgba(42, 168, 156, 0.35);
+  --carnelian: #8c2339;
+  --carnelian-glow: rgba(140, 35, 57, 0.28);
+
+  --papyrus-light: #f9eed4;
+  --papyrus-mid: #ebd5a7;
+  --papyrus-edge: #cfb076;
+  --ink-dark: #2c1e0c;
+  --ink-soft: #5c4223;
+
+  --text-main: #f7ecd2;
+  --text-muted: #cbb98f;
+
+  --font-display: 'Aref Ruqaa', 'Amiri', Georgia, serif;
+  --font-serif: 'Amiri', Georgia, serif;
+  --font-body: 'Cairo', system-ui, -apple-system, sans-serif;
+
+  --radius-lg: 20px;
+  --radius-md: 14px;
+  --shadow-gold: 0 18px 50px rgba(0, 0, 0, 0.55), 0 0 28px rgba(212, 167, 75, 0.14);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  background-color: var(--lapis-deep);
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  color: var(--text-main);
+  font-family: var(--font-body);
+  background:
+    radial-gradient(circle at 50% -10%, rgba(212, 167, 75, 0.18), transparent 48%),
+    radial-gradient(circle at 12% 35%, rgba(42, 168, 156, 0.11), transparent 42%),
+    radial-gradient(circle at 88% 72%, rgba(212, 167, 75, 0.1), transparent 40%),
+    linear-gradient(180deg, #060b18 0%, #0b1429 45%, #070d1c 100%);
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+body.gate-locked {
+  overflow: hidden;
+}
+
+/* خلفية الغبار الذهبي */
+#goldCanvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* طبقة نثر الغبار الذهبي فوق المحتوى بالكامل */
+#burstCanvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 105;
+}
+
+/* الأزرار العائمة */
+.floating-controls {
+  position: fixed;
+  top: 18px;
+  left: 18px;
+  display: flex;
+  gap: 10px;
+  z-index: 60;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(-8px);
+  transition: opacity 0.6s ease, transform 0.6s ease;
+}
+
+body.gate-opened .floating-controls {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateY(0);
+}
+
+.icon-btn {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  border: 1px solid rgba(240, 203, 111, 0.45);
+  background: rgba(10, 19, 38, 0.78);
+  color: var(--gold-bright);
+  backdrop-filter: blur(8px);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.icon-btn:hover {
+  transform: translateY(-2px);
+  border-color: var(--gold-light);
+  box-shadow: 0 0 18px rgba(240, 203, 111, 0.35);
+}
+
+.icon-btn svg {
+  width: 19px;
+  height: 19px;
+}
+
+.icon-btn .icon-sound-on {
+  display: none;
+}
+
+.icon-btn[aria-pressed='true'] .icon-sound-on {
+  display: block;
+}
+
+.icon-btn[aria-pressed='true'] .icon-sound-off {
+  display: none;
+}
+
+/* =====================================================================
+   بوابة المعبد الملكي (Temple Gate)
+   ===================================================================== */
+.temple-gate {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  transition: visibility 0.1s linear 1.5s, opacity 0.45s ease 1.15s;
+}
+
+.temple-gate.is-open {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.gate-ambient-glow {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 50% 50%, rgba(240, 203, 111, 0.26), transparent 55%);
+  pointer-events: none;
+  z-index: 4;
+  opacity: 0.7;
+  transition: opacity 0.9s ease;
+}
+
+.temple-gate.is-opening .gate-ambient-glow {
+  opacity: 1;
+}
+
+.gate-door {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 50.4%;
+  z-index: 2;
+  background:
+    repeating-linear-gradient(
+      90deg,
+      rgba(212, 167, 75, 0.03) 0px,
+      rgba(212, 167, 75, 0.03) 2px,
+      transparent 2px,
+      transparent 28px
+    ),
+    radial-gradient(circle at 50% 42%, #18294d 0%, #0b1429 65%, #060b16 100%);
+  transition: transform 1.45s cubic-bezier(0.76, 0, 0.24, 1);
+  will-change: transform;
+  box-shadow: inset 0 0 80px rgba(0, 0, 0, 0.8);
+}
+
+.gate-door--right {
+  right: 0;
+  border-left: 3px solid var(--gold-main);
+}
+
+.gate-door--left {
+  left: 0;
+  border-right: 3px solid var(--gold-main);
+}
+
+.temple-gate.is-opening .gate-door--right,
+.temple-gate.is-open .gate-door--right {
+  transform: translateX(102%);
+}
+
+.temple-gate.is-opening .gate-door--left,
+.temple-gate.is-open .gate-door--left {
+  transform: translateX(-102%);
+}
+
+.door-frame {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 20px 18px;
+}
+
+.door-band {
+  height: 14px;
+  border-radius: 3px;
+  background:
+    repeating-linear-gradient(
+      90deg,
+      var(--gold-main) 0px,
+      var(--gold-main) 14px,
+      #10203d 14px,
+      #10203d 20px,
+      var(--turquoise) 20px,
+      var(--turquoise) 30px,
+      #10203d 30px,
+      #10203d 36px
+    );
+  border: 1px solid rgba(255, 240, 184, 0.38);
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.5);
+}
+
+.door-glyph-strip {
+  text-align: center;
+  color: rgba(240, 203, 111, 0.55);
+  font-size: clamp(0.85rem, 1.8vw, 1.25rem);
+  letter-spacing: 0.45em;
+  margin-top: 8px;
+  user-select: none;
+}
+
+.door-panel {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 12px 1fr 12px;
+  gap: 14px;
+  align-items: center;
+  margin: 18px 0;
+}
+
+.door-pillar {
+  height: 78%;
+  border-radius: 6px;
+  background: linear-gradient(180deg, #9c7021 0%, #e4be67 45%, #7c5416 100%);
+  opacity: 0.35;
+}
+
+.door-ornament {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+}
+
+.door-svg {
+  width: min(210px, 68%);
+  max-height: 72vh;
+  filter: drop-shadow(0 0 18px rgba(212, 167, 75, 0.25));
+}
+
+.gate-seam-glow {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 2px;
+  transform: translateX(-50%);
+  background: linear-gradient(180deg, transparent, var(--gold-light), var(--turquoise), var(--gold-light), transparent);
+  box-shadow: 0 0 28px 6px rgba(240, 203, 111, 0.45);
+  z-index: 3;
+  transition: opacity 0.4s ease, transform 0.6s ease;
+}
+
+.temple-gate.is-opening .gate-seam-glow {
+  opacity: 0;
+  transform: translateX(-50%) scaleX(14);
+}
+
+.gate-center {
+  position: relative;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 24px;
+  transition: opacity 0.45s ease, transform 0.55s ease;
+}
+
+.temple-gate.is-opening .gate-center {
+  opacity: 0;
+  transform: scale(1.12);
+  pointer-events: none;
+}
+
+.gate-crest {
+  margin-bottom: 14px;
+}
+
+.winged-sun {
+  width: min(330px, 84vw);
+  height: auto;
+  filter: drop-shadow(0 6px 24px rgba(212, 167, 75, 0.35));
+}
+
+.gate-kicker {
+  margin: 0 0 20px;
+  font-family: var(--font-display);
+  font-size: clamp(1.35rem, 3.6vw, 2.15rem);
+  color: var(--gold-light);
+  text-shadow: 0 4px 20px rgba(0, 0, 0, 0.85), 0 0 18px rgba(212, 167, 75, 0.35);
+}
+
+.ankh-seal {
+  position: relative;
+  width: clamp(164px, 42vw, 204px);
+  height: clamp(164px, 42vw, 204px);
+  border-radius: 50%;
+  border: 2px solid rgba(255, 240, 184, 0.72);
+  background: radial-gradient(circle at 50% 42%, #1d315c 0%, #0b162f 68%, #070e1f 100%);
+  box-shadow:
+    0 18px 45px rgba(0, 0, 0, 0.7),
+    0 0 42px rgba(212, 167, 75, 0.36),
+    inset 0 0 28px rgba(42, 168, 156, 0.22);
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  color: var(--gold-light);
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease;
+}
+
+.ankh-seal:hover,
+.ankh-seal:focus-visible {
+  outline: none;
+  transform: scale(1.06);
+  box-shadow:
+    0 22px 55px rgba(0, 0, 0, 0.78),
+    0 0 58px rgba(240, 203, 111, 0.58),
+    inset 0 0 36px rgba(42, 168, 156, 0.32);
+}
+
+.ankh-seal:active {
+  transform: scale(0.97);
+}
+
+.seal-ring {
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.seal-ring--outer {
+  inset: -12px;
+  border: 1px dashed rgba(240, 203, 111, 0.55);
+  animation: slowSpin 24s linear infinite;
+}
+
+.seal-ring--inner {
+  inset: 9px;
+  border: 1px solid rgba(42, 168, 156, 0.55);
+  animation: pulseGlow 2.8s ease-in-out infinite;
+}
+
+.ankh-icon {
+  width: 58px;
+  height: 72px;
+  filter: drop-shadow(0 0 12px rgba(240, 203, 111, 0.55));
+}
+
+.seal-label {
+  font-family: var(--font-serif);
+  font-weight: 700;
+  font-size: 1.15rem;
+  color: var(--gold-light);
+}
+
+.gate-hint {
+  margin: 26px 0 0;
+  font-size: 0.96rem;
+  color: var(--text-muted);
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.9);
+  animation: floatSoft 3s ease-in-out infinite;
+}
+
+/* =====================================================================
+   المحتوى الرئيسي (Sanctuary)
+   ===================================================================== */
+.sanctuary {
+  position: relative;
+  z-index: 2;
+  opacity: 0;
+  transform: translateY(14px);
+  transition: opacity 0.9s ease 0.45s, transform 0.9s ease 0.45s;
+}
+
+body.gate-opened .sanctuary {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* الإفريز الفرعوني */
+.temple-frieze {
+  height: 16px;
+  width: 100%;
+  background:
+    repeating-linear-gradient(
+      90deg,
+      #d4a74b 0px,
+      #d4a74b 16px,
+      #0c162d 16px,
+      #0c162d 22px,
+      #2aa89c 22px,
+      #2aa89c 34px,
+      #0c162d 34px,
+      #0c162d 40px,
+      #8e3a2b 40px,
+      #8e3a2b 52px,
+      #0c162d 52px,
+      #0c162d 58px
+    );
+  border-bottom: 2px solid var(--gold-main);
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.5);
+}
+
+.temple-frieze--bottom {
+  border-bottom: none;
+  border-top: 2px solid var(--gold-main);
+}
+
+/* الهيرو والخرطوش الملكي */
+.hero {
+  min-height: 92vh;
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 54px 20px 44px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+
+.winged-sun--hero {
+  width: min(400px, 90vw);
+  margin-bottom: 12px;
+}
+
+.hero-eyebrow {
+  margin: 0 0 22px;
+  font-family: var(--font-serif);
+  font-size: 1.15rem;
+  color: var(--turquoise);
+  letter-spacing: 0.06em;
+  text-shadow: 0 0 18px var(--turquoise-glow);
+}
+
+/* الخرطوش الملكي */
+.cartouche {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-bottom: 28px;
+}
+
+.cartouche-inner {
+  min-width: min(320px, 84vw);
+  padding: 26px 42px;
+  border-radius: 999px;
+  border: 3px solid var(--gold-main);
+  background:
+    radial-gradient(circle at 50% 0%, rgba(255, 240, 184, 0.14), transparent 62%),
+    linear-gradient(180deg, rgba(20, 36, 71, 0.92), rgba(10, 19, 40, 0.95));
+  box-shadow:
+    0 0 0 5px rgba(10, 18, 36, 0.9),
+    0 0 0 7px rgba(212, 167, 75, 0.65),
+    0 20px 55px rgba(0, 0, 0, 0.6),
+    0 0 40px rgba(212, 167, 75, 0.22);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.cartouche-glyphs {
+  color: rgba(240, 203, 111, 0.72);
+  font-size: 1.05rem;
+  letter-spacing: 0.35em;
+  user-select: none;
+}
+
+.cartouche-name {
+  margin: 4px 0;
+  font-family: var(--font-display);
+  font-size: clamp(2.1rem, 6.2vw, 3.6rem);
+  font-weight: 700;
+  line-height: 1.25;
+  background: linear-gradient(180deg, #fff6cf 0%, #f0cb6f 48%, #c79333 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 4px 16px rgba(212, 167, 75, 0.28));
+}
+
+.cartouche-title {
+  font-family: var(--font-serif);
+  font-size: 1.15rem;
+  color: var(--text-muted);
+}
+
+.cartouche-base {
+  width: min(260px, 68vw);
+  height: 12px;
+  margin-top: 10px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #7f5916, #f0cb6f, #fff0b8, #f0cb6f, #7f5916);
+  box-shadow: 0 6px 20px rgba(212, 167, 75, 0.35);
+}
+
+.hero-subtitle {
+  max-width: 650px;
+  margin: 0 0 34px;
+  font-family: var(--font-serif);
+  font-size: clamp(1.1rem, 2.5vw, 1.38rem);
+  line-height: 1.95;
+  color: var(--text-main);
+}
+
+/* الإطار المقوّس للصورة الملكية في الهيرو */
+.hero-arch-wrap {
+  margin: 6px auto 30px;
+  display: flex;
+  justify-content: center;
+}
+
+.hero-arch-btn {
+  position: relative;
+  width: min(290px, 76vw);
+  aspect-ratio: 3 / 4;
+  padding: 8px;
+  border-radius: 170px 170px 22px 22px;
+  border: 2px solid var(--gold-main);
+  background: linear-gradient(180deg, rgba(240, 203, 111, 0.22), rgba(12, 22, 45, 0.92));
+  box-shadow:
+    0 0 0 5px rgba(10, 18, 36, 0.86),
+    0 0 0 7px rgba(140, 35, 57, 0.48),
+    0 24px 60px rgba(0, 0, 0, 0.65),
+    0 0 42px rgba(212, 167, 75, 0.26);
+  cursor: pointer;
+  overflow: hidden;
+  transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.4s ease;
+}
+
+.hero-arch-btn:hover,
+.hero-arch-btn:focus-visible {
+  outline: none;
+  transform: translateY(-6px) scale(1.02);
+  box-shadow:
+    0 0 0 5px rgba(10, 18, 36, 0.9),
+    0 0 0 7px rgba(240, 203, 111, 0.7),
+    0 30px 70px rgba(0, 0, 0, 0.75),
+    0 0 52px rgba(240, 203, 111, 0.38);
+}
+
+.hero-arch-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 22%;
+  border-radius: 162px 162px 16px 16px;
+  display: block;
+}
+
+.hero-arch-glow {
+  position: absolute;
+  inset: 8px;
+  border-radius: 162px 162px 16px 16px;
+  pointer-events: none;
+  box-shadow: inset 0 -48px 56px rgba(6, 12, 26, 0.32), inset 0 0 24px rgba(255, 240, 184, 0.14);
+}
+
+.scroll-cue {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 26px;
+  border-radius: 999px;
+  border: 1px solid rgba(240, 203, 111, 0.52);
+  background: rgba(17, 32, 64, 0.72);
+  color: var(--gold-light);
+  text-decoration: none;
+  font-weight: 600;
+  font-size: 0.96rem;
+  transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.scroll-cue:hover {
+  transform: translateY(-2px);
+  border-color: var(--gold-light);
+  box-shadow: 0 10px 28px rgba(212, 167, 75, 0.24);
+}
+
+.scroll-cue svg {
+  width: 18px;
+  height: 18px;
+  animation: bounceSoft 2.2s ease-in-out infinite;
+}
+
+/* فواصل الأقسام */
+.egypt-divider {
+  max-width: 680px;
+  margin: 18px auto;
+  padding: 0 24px;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+
+.divider-line {
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(212, 167, 75, 0.65), transparent);
+}
+
+.divider-icon {
+  color: var(--gold-bright);
+  font-size: 1.45rem;
+  text-shadow: 0 0 16px rgba(240, 203, 111, 0.5);
+}
+
+/* الأقسام العامة */
+.section {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 64px 20px;
+  text-align: center;
+}
+
+.section-kicker {
+  margin: 0 0 8px;
+  color: var(--turquoise);
+  font-family: var(--font-serif);
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+
+.section-title {
+  margin: 0 0 10px;
+  font-family: var(--font-display);
+  font-size: clamp(1.9rem, 4.5vw, 2.8rem);
+  color: var(--gold-light);
+  text-shadow: 0 4px 18px rgba(0, 0, 0, 0.45);
+}
+
+.section-desc {
+  margin: 0 auto 38px;
+  max-width: 580px;
+  color: var(--text-muted);
+  font-size: 1rem;
+  line-height: 1.75;
+}
+
+/* ظهور ناعم عند التمرير */
+.reveal {
+  opacity: 0;
+  transform: translateY(28px);
+  transition: opacity 0.8s ease, transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.reveal.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* =====================================================================
+   العدّاد الفلكي
+   ===================================================================== */
+.counter-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+  max-width: 780px;
+  margin: 0 auto;
+}
+
+.counter-card {
+  position: relative;
+  padding: 24px 12px;
+  border-radius: var(--radius-md);
+  background: linear-gradient(180deg, rgba(20, 36, 71, 0.9), rgba(9, 17, 36, 0.92));
+  border: 1px solid rgba(212, 167, 75, 0.42);
+  box-shadow: var(--shadow-gold);
+  overflow: hidden;
+}
+
+.counter-card::before {
+  content: '';
+  position: absolute;
+  inset: 5px;
+  border-radius: 10px;
+  border: 1px solid rgba(240, 203, 111, 0.16);
+  pointer-events: none;
+}
+
+.counter-value {
+  display: block;
+  font-family: var(--font-serif);
+  font-size: clamp(2rem, 5vw, 3rem);
+  font-weight: 700;
+  color: var(--gold-light);
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+
+.counter-label {
+  display: block;
+  margin-top: 8px;
+  font-size: 0.95rem;
+  color: var(--text-muted);
+}
+
+.counter-note {
+  margin: 20px 0 0;
+  font-family: var(--font-serif);
+  font-size: 1.05rem;
+  color: var(--gold-main);
+}
+
+/* =====================================================================
+   معرض اللوحات الملكية (الصور)
+   ===================================================================== */
+.gallery-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(265px, 1fr));
+  gap: 26px;
+  margin-top: 12px;
+}
+
+.artifact-card {
+  position: relative;
+  padding: 14px;
+  border-radius: var(--radius-lg);
+  background: linear-gradient(180deg, rgba(22, 39, 76, 0.9), rgba(10, 18, 38, 0.94));
+  border: 1.5px solid rgba(212, 167, 75, 0.48);
+  box-shadow: var(--shadow-gold);
+  cursor: pointer;
+  text-align: right;
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.3s ease, box-shadow 0.35s ease;
+  color: inherit;
+  font: inherit;
+  display: flex;
+  flex-direction: column;
+}
+
+.artifact-card:hover,
+.artifact-card:focus-visible {
+  outline: none;
+  transform: translateY(-7px);
+  border-color: var(--gold-light);
+  box-shadow: 0 24px 55px rgba(0, 0, 0, 0.65), 0 0 32px rgba(240, 203, 111, 0.25);
+}
+
+.artifact-frame {
+  position: relative;
+  aspect-ratio: 3 / 4;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid rgba(240, 203, 111, 0.35);
+  background: #0c172e;
+}
+
+.artifact-frame img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 20%;
+  display: block;
+  transition: transform 0.6s ease;
+}
+
+.artifact-card:hover .artifact-frame img {
+  transform: scale(1.05);
+}
+
+/* تصميم مؤقت أنيق قبل إضافة الصور */
+.artifact-placeholder {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 24px;
+  text-align: center;
+  background:
+    radial-gradient(circle at 50% 36%, rgba(212, 167, 75, 0.18), transparent 62%),
+    linear-gradient(160deg, #132547 0%, #0a1428 100%);
+  color: var(--gold-bright);
+}
+
+.artifact-placeholder .ph-glyph {
+  font-size: 2.5rem;
+  opacity: 0.9;
+  filter: drop-shadow(0 0 14px rgba(240, 203, 111, 0.38));
+}
+
+.artifact-placeholder .ph-label {
+  font-family: var(--font-serif);
+  font-size: 1.15rem;
+  color: var(--gold-light);
+}
+
+.artifact-placeholder .ph-hint {
+  font-size: 0.82rem;
+  color: var(--text-muted);
+  opacity: 0.8;
+}
+
+.artifact-badge {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(6, 12, 26, 0.78);
+  border: 1px solid rgba(240, 203, 111, 0.45);
+  color: var(--gold-light);
+  font-size: 0.78rem;
+  backdrop-filter: blur(6px);
+}
+
+.artifact-meta {
+  padding: 16px 6px 4px;
+  flex: 1;
+}
+
+.artifact-card--featured {
+  border-color: rgba(240, 203, 111, 0.68);
+  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.55), 0 0 30px var(--carnelian-glow);
+}
+
+@media (min-width: 900px) {
+  .gallery-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .artifact-card--wide {
+    grid-column: span 2;
+    flex-direction: row;
+    align-items: stretch;
+    gap: 22px;
+  }
+
+  .artifact-card--wide .artifact-frame {
+    flex: 0 0 54%;
+    aspect-ratio: 3 / 4;
+  }
+
+  .artifact-card--wide .artifact-meta {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 12px 10px 12px 14px;
+  }
+
+  .artifact-card--wide .artifact-title {
+    font-size: 1.7rem;
+    margin-bottom: 12px;
+  }
+
+  .artifact-card--wide .artifact-caption {
+    font-size: 1.08rem;
+    line-height: 1.9;
+  }
+}
+
+.artifact-title {
+  margin: 0 0 6px;
+  font-family: var(--font-serif);
+  font-size: 1.32rem;
+  color: var(--gold-light);
+}
+
+.artifact-caption {
+  margin: 0;
+  font-size: 0.94rem;
+  line-height: 1.65;
+  color: var(--text-muted);
+}
+
+/* =====================================================================
+   بردية الرسالة الملكية
+   ===================================================================== */
+.papyrus-wrapper {
+  max-width: 780px;
+  margin: 0 auto;
+  position: relative;
+}
+
+.papyrus-roller {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  z-index: 3;
+}
+
+.roller-rod {
+  flex: 1;
+  height: 22px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #fff0b8 0%, #d4a74b 38%, #8b601b 78%, #5e3f0e 100%);
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.55);
+}
+
+.roller-cap {
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  background: radial-gradient(circle at 35% 30%, #fff2c2, #c99635 60%, #6e4a12 100%);
+  border: 1.5px solid rgba(255, 240, 184, 0.55);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.5);
+}
+
+.papyrus-body {
+  position: relative;
+  width: 92%;
+  margin: -6px auto;
+  background:
+    radial-gradient(circle at 18% 18%, rgba(255, 250, 232, 0.45), transparent 48%),
+    radial-gradient(circle at 84% 78%, rgba(168, 128, 62, 0.2), transparent 50%),
+    repeating-linear-gradient(
+      0deg,
+      rgba(130, 92, 38, 0.045) 0px,
+      rgba(130, 92, 38, 0.045) 1px,
+      transparent 1px,
+      transparent 11px
+    ),
+    repeating-linear-gradient(
+      90deg,
+      rgba(130, 92, 38, 0.035) 0px,
+      rgba(130, 92, 38, 0.035) 1px,
+      transparent 1px,
+      transparent 14px
+    ),
+    linear-gradient(180deg, var(--papyrus-mid) 0%, var(--papyrus-light) 12%, var(--papyrus-light) 88%, var(--papyrus-edge) 100%);
+  color: var(--ink-dark);
+  border-left: 3px solid #9d7636;
+  border-right: 3px solid #9d7636;
+  box-shadow: inset 0 18px 28px rgba(102, 70, 22, 0.22), inset 0 -18px 28px rgba(102, 70, 22, 0.22), 0 22px 50px rgba(0, 0, 0, 0.5);
+  overflow: hidden;
+  max-height: 150px;
+  transition: max-height 1.15s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.papyrus-wrapper.is-unrolled .papyrus-body {
+  max-height: 1600px;
+}
+
+.papyrus-sealed {
+  min-height: 150px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  transition: opacity 0.35s ease;
+}
+
+.papyrus-wrapper.is-unrolled .papyrus-sealed {
+  display: none;
+}
+
+.unroll-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  padding: 13px 30px;
+  border-radius: 999px;
+  border: 2px solid #8a5e18;
+  background: linear-gradient(180deg, #1b2f59 0%, #0d1a35 100%);
+  color: var(--gold-light);
+  font-family: var(--font-serif);
+  font-size: 1.2rem;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 10px 26px rgba(44, 30, 12, 0.35);
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.unroll-btn:hover {
+  transform: scale(1.04);
+  box-shadow: 0 14px 30px rgba(44, 30, 12, 0.45);
+}
+
+.unroll-icon {
+  color: var(--gold-bright);
+  font-size: 1.35rem;
+}
+
+.papyrus-letter {
+  position: relative;
+  padding: 46px clamp(24px, 6vw, 56px);
+  text-align: right;
+  opacity: 0;
+  transition: opacity 0.7s ease 0.35s;
+}
+
+.papyrus-wrapper.is-unrolled .papyrus-letter {
+  opacity: 1;
+}
+
+.letter-corner {
+  position: absolute;
+  width: 28px;
+  height: 28px;
+  border-color: rgba(139, 98, 28, 0.6);
+  border-style: solid;
+  pointer-events: none;
+}
+
+.letter-corner--tr { top: 18px; right: 18px; border-width: 2px 2px 0 0; }
+.letter-corner--tl { top: 18px; left: 18px; border-width: 2px 0 0 2px; }
+.letter-corner--br { bottom: 18px; right: 18px; border-width: 0 2px 2px 0; }
+.letter-corner--bl { bottom: 18px; left: 18px; border-width: 0 0 2px 2px; }
+
+.letter-greeting {
+  margin: 0 0 18px;
+  font-family: var(--font-display);
+  font-size: clamp(1.5rem, 3.8vw, 2.05rem);
+  color: #6b430b;
+}
+
+.letter-content p {
+  margin: 0 0 16px;
+  font-family: var(--font-serif);
+  font-size: clamp(1.12rem, 2.4vw, 1.32rem);
+  line-height: 2;
+  color: var(--ink-dark);
+}
+
+.letter-signature {
+  margin: 26px 0 0;
+  font-family: var(--font-display);
+  font-size: 1.45rem;
+  color: #7c4f10;
+  text-align: left;
+}
+
+/* =====================================================================
+   تمائم الحب (3D Flip Cards)
+   ===================================================================== */
+.amulets-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 22px;
+}
+
+.amulet-card {
+  perspective: 1100px;
+  height: 210px;
+  background: transparent;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  font: inherit;
+}
+
+.amulet-inner {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  transition: transform 0.72s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.amulet-card.is-flipped .amulet-inner {
+  transform: rotateY(180deg);
+}
+
+.amulet-face {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  border-radius: var(--radius-lg);
+  padding: 22px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  box-shadow: var(--shadow-gold);
+}
+
+.amulet-front {
+  background:
+    radial-gradient(circle at 50% 30%, rgba(240, 203, 111, 0.16), transparent 65%),
+    linear-gradient(160deg, #16284d 0%, #0a1428 100%);
+  border: 1.5px solid rgba(212, 167, 75, 0.52);
+  color: var(--gold-light);
+  gap: 10px;
+}
+
+.amulet-front::before {
+  content: '';
+  position: absolute;
+  inset: 8px;
+  border-radius: 13px;
+  border: 1px dashed rgba(240, 203, 111, 0.28);
+  pointer-events: none;
+}
+
+.amulet-symbol {
+  font-size: 2.6rem;
+  color: var(--gold-bright);
+  filter: drop-shadow(0 0 14px rgba(240, 203, 111, 0.45));
+}
+
+.amulet-name {
+  font-family: var(--font-serif);
+  font-size: 1.2rem;
+  font-weight: 700;
+}
+
+.amulet-tap {
+  font-size: 0.8rem;
+  color: var(--turquoise);
+}
+
+.amulet-back {
+  transform: rotateY(180deg);
+  background: linear-gradient(160deg, #253d4a 0%, #102435 100%);
+  border: 1.5px solid rgba(42, 168, 156, 0.72);
+  color: var(--papyrus-light);
+  font-family: var(--font-serif);
+  font-size: 1.15rem;
+  line-height: 1.8;
+}
+
+/* =====================================================================
+   الخاتمة
+   ===================================================================== */
+.temple-footer {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 50px 20px 84px;
+  text-align: center;
+}
+
+.footer-lotus {
+  font-size: 2.1rem;
+  color: var(--gold-bright);
+  text-shadow: 0 0 18px rgba(240, 203, 111, 0.45);
+  margin-bottom: 12px;
+}
+
+.footer-text {
+  margin: 0 0 24px;
+  font-family: var(--font-serif);
+  font-size: 1.25rem;
+  color: var(--text-muted);
+}
+
+.gold-pill-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 13px 30px;
+  border-radius: 999px;
+  border: 1.5px solid var(--gold-light);
+  background: linear-gradient(135deg, #d4a74b 0%, #f0cb6f 50%, #b58429 100%);
+  color: #1c1306;
+  font-family: var(--font-body);
+  font-weight: 700;
+  font-size: 0.98rem;
+  cursor: pointer;
+  box-shadow: 0 12px 30px rgba(212, 167, 75, 0.32);
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.gold-pill-btn:hover {
+  transform: translateY(-2px) scale(1.03);
+  box-shadow: 0 16px 36px rgba(240, 203, 111, 0.45);
+}
+
+.gold-pill-btn.is-bursting {
+  animation: btnGoldPulse 0.55s ease;
+}
+
+@keyframes btnGoldPulse {
+  0% { transform: scale(1); box-shadow: 0 12px 30px rgba(212, 167, 75, 0.35); }
+  40% { transform: scale(1.08); box-shadow: 0 0 38px rgba(255, 240, 184, 0.9), 0 0 70px rgba(240, 203, 111, 0.55); }
+  100% { transform: scale(1); box-shadow: 0 12px 30px rgba(212, 167, 75, 0.32); }
+}
+
+/* =====================================================================
+   اللايت بوكس (عارض الصور المكبر)
+   ===================================================================== */
+.lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.lightbox[hidden] {
+  display: none;
+}
+
+.lightbox-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(4, 8, 18, 0.88);
+  backdrop-filter: blur(8px);
+}
+
+.lightbox-dialog {
+  position: relative;
+  z-index: 2;
+  width: min(760px, 100%);
+  max-height: 92vh;
+  overflow-y: auto;
+  padding: 24px;
+  border-radius: 22px;
+  background: linear-gradient(180deg, #122140, #091224);
+  border: 1.5px solid rgba(240, 203, 111, 0.6);
+  box-shadow: 0 28px 80px rgba(0, 0, 0, 0.8);
+  text-align: center;
+}
+
+.lightbox-frame {
+  border-radius: 14px;
+  overflow: hidden;
+  border: 1px solid rgba(240, 203, 111, 0.35);
+  background: #060c1a;
+  margin-bottom: 18px;
+}
+
+.lightbox-media img {
+  width: 100%;
+  max-height: 58vh;
+  object-fit: contain;
+  display: block;
+}
+
+.lightbox-media .artifact-placeholder {
+  min-height: 300px;
+}
+
+.lightbox-counter {
+  display: inline-block;
+  margin-left: 10px;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: rgba(212, 167, 75, 0.14);
+  border: 1px solid rgba(240, 203, 111, 0.35);
+  color: var(--gold-bright);
+  font-size: 0.8rem;
+  vertical-align: middle;
+}
+
+.lightbox-date {
+  display: inline-block;
+  margin-bottom: 6px;
+  font-size: 0.85rem;
+  color: var(--turquoise);
+  vertical-align: middle;
+}
+
+.lightbox-title {
+  margin: 0 0 8px;
+  font-family: var(--font-display);
+  font-size: 1.65rem;
+  color: var(--gold-light);
+}
+
+.lightbox-text {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: 1.15rem;
+  line-height: 1.85;
+  color: var(--text-main);
+}
+
+.lightbox-close,
+.lightbox-nav {
+  position: absolute;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 1px solid rgba(240, 203, 111, 0.55);
+  background: rgba(8, 15, 31, 0.85);
+  color: var(--gold-light);
+  font-size: 1.5rem;
+  line-height: 1;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  z-index: 4;
+  transition: transform 0.2s ease, background 0.2s ease;
+}
+
+.lightbox-close:hover,
+.lightbox-nav:hover {
+  background: rgba(212, 167, 75, 0.22);
+  transform: scale(1.06);
+}
+
+.lightbox-close {
+  top: 12px;
+  left: 12px;
+}
+
+.lightbox-prev {
+  top: 42%;
+  right: 12px;
+}
+
+.lightbox-next {
+  top: 42%;
+  left: 12px;
+}
+
+/* =====================================================================
+   الحركات (Animations)
+   ===================================================================== */
+@keyframes slowSpin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@keyframes pulseGlow {
+  0%, 100% { transform: scale(1); opacity: 0.55; }
+  50% { transform: scale(1.05); opacity: 1; }
+}
+
+@keyframes floatSoft {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-5px); }
+}
+
+@keyframes bounceSoft {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(4px); }
+}
+
+/* التجاوب مع الموبايل */
+@media (max-width: 680px) {
+  .counter-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .door-panel {
+    grid-template-columns: 6px 1fr 6px;
+    gap: 8px;
+  }
+
+  .door-glyph-strip {
+    letter-spacing: 0.2em;
+    font-size: 0.8rem;
+  }
+
+  .papyrus-body {
+    width: 96%;
+  }
+
+  .cartouche-inner {
+    padding: 22px 28px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
